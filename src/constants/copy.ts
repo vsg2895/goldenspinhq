@@ -69,7 +69,7 @@ export const COPY = {
     heroEyebrow: 'Gold-rated spin offers',
     // Split in two so the JSX keeps its emphasised highlight while the words
     // change. The highlighted half is what wears the gold gradient (see
-    // `.text-gold-gradient`), so it has to be the phrase worth emphasising —
+    // `.gold-text`), so it has to be the phrase worth emphasising —
     // here the claim about VALUE, not the word "golden", which is only the
     // brand's name.
     heroHeadline: 'Golden spins,',
@@ -110,6 +110,40 @@ export const COPY = {
           'What the cap allows, what verification asks for, and which methods are actually offered at the end. An offer you cannot withdraw from is worth nothing, whatever its headline number.',
       },
     ],
+    // ── The hero comparison ───────────────────────────────────────────────
+    // A WORKED EXAMPLE, labelled as one on the page: two hypothetical spin
+    // offers, the same figures the first FAQ answer uses. No casino, no live
+    // offer — it shows the method, not a listing.
+    compareTitle: 'Which offer is worth more?',
+    compareIntro: 'Same casino, two spin offers. The banner shows only the first line.',
+    compareNote: 'A worked example',
+    compareOffers: [
+      {
+        tag: 'Offer A',
+        headline: '100 spins',
+        caption: 'The bigger headline',
+        terms: [
+          { label: 'Spin value', value: '£0.10' },
+          { label: 'Wagering', value: '40×' },
+          { label: 'Cash-out cap', value: '£50' },
+        ],
+      },
+      {
+        tag: 'Offer B',
+        headline: '20 spins',
+        caption: 'The smaller headline',
+        terms: [
+          { label: 'Spin value', value: '£0.50' },
+          { label: 'Wagering', value: '10×' },
+          { label: 'Cash-out cap', value: 'None' },
+        ],
+      },
+    ],
+    compareVerdictLead: 'Offer B is worth more.',
+    compareVerdict: 'We rate what is left after the conditions are applied, not the number on the banner.',
+    rankingLabel: 'The ranking',
+    methodLabel: 'Method',
+    faqLabel: 'FAQ',
   },
   casinos: {
     pageTitle: 'Every Casino We Test',
@@ -122,6 +156,9 @@ export const COPY = {
     reviewSummary: 'with its spin offer claimed, played through and cashed out before it was rated.',
     visitCasino: 'Play Now',
     readReview: 'Read Review',
+    // Over the bonus on each casino card: the figure the card leads with.
+    headlineOffer: 'Headline offer',
+    moreHeading: 'More top spin casinos',
     // Labels the glance row. "Value rating" because that is what this brand
     // rates — what an offer is worth once its terms are applied. The number
     // beside it is `casino.rating`, the editorial score out of five.

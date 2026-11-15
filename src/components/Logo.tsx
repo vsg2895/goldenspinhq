@@ -1,26 +1,14 @@
 import Link from 'next/link'
 
 /**
- * GoldenSpinHQ brand mark: a plum tile holding a gold "spin" arc — an almost
- * closed circle with an arrowhead, reading as both a G and a reel in motion —
- * with a four-point sparkle at its centre. Taken from
- * sites/goldenspinhq.html.
+ * GoldenSpinHQ brand mark, from sites/goldenspinhq-redesign.html: a polished
+ * gold coin carrying the "G", the wordmark with "HQ" in gold, and the tagline.
  *
- * THE GRADIENT IS THE BRAND, so the mark is stroked and filled with it rather
- * than with the flat token. An SVG gradient has to be declared as a `<defs>`
- * entry and referenced by id, which means the id must be unique in the
- * document — this component renders twice per page (header and footer), so a
- * hardcoded id would produce two elements sharing one definition. They happen
- * to be identical here, so it is harmless today and would stop being harmless
- * the moment the footer variant differed. The id is suffixed per instance.
+ * The Link's name is its visible text plus a hidden " home" — no aria-label
+ * that could disagree with what is on screen. The coin is decoration.
  *
- * Inlined SVG rather than an image: it renders instantly with no extra
- * request, stays crisp at any size, and takes its colours from the theme
- * tokens.
- *
- * `onDark` is for the footer, which sits on a deeper plum than the page. The
- * mark itself needs no inversion — its tile is already the footer's colour —
- * so only the tagline shifts, where `faint` would lose contrast.
+ * `onDark` is kept for the footer's call; on this all-dark site the two
+ * variants only differ in the tagline's grey.
  */
 export default function Logo({
   className = '',
@@ -29,66 +17,34 @@ export default function Logo({
   className?: string
   onDark?: boolean
 }) {
-  const gradientId = onDark ? 'gs-logo-footer' : 'gs-logo-header'
-
   return (
     <Link
       href="/"
-      aria-label="GoldenSpinHQ home"
-      className={`inline-flex min-h-11 shrink-0 items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
-        onDark ? 'focus-visible:ring-offset-[#1f0f19]' : 'focus-visible:ring-offset-cream'
+      className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
+        onDark ? 'focus-visible:ring-offset-night' : 'focus-visible:ring-offset-cream'
       } ${className}`.trim()}
     >
-      <svg
-        viewBox="0 0 42 42"
-        className="h-9 w-9 shrink-0 sm:h-[42px] sm:w-[42px]"
-        aria-hidden="true"
-        focusable="false"
-        xmlns="http://www.w3.org/2000/svg"
+      <span
+        aria-hidden
+        className="gold-fill flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full font-display text-lg font-extrabold text-brand-ink shadow-[inset_0_0_0_3px_rgba(42,20,33,0.25)]"
       >
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffe9a3" />
-            <stop offset="0.45" stopColor="#e8b43c" />
-            <stop offset="1" stopColor="#a66e14" />
-          </linearGradient>
-        </defs>
-
-        <rect width="42" height="42" rx="11" fill="#1f0f19" />
-
-        {/* The arc: open at the top right, so the arrowhead below reads as the
-            direction of the spin rather than as a decoration stuck on. */}
-        <path
-          d="M31.2 13.6A12.5 12.5 0 1 0 33.5 22H22.5"
-          fill="none"
-          stroke={`url(#${gradientId})`}
-          strokeWidth="4.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M27.4 8.2l6.6 3.4-3.6 6.4z" fill={`url(#${gradientId})`} />
-        {/* The sparkle sits in flat pale gold, not the gradient: at 9px across
-            a three-stop ramp has nowhere to resolve and turns to mud. */}
-        <path
-          d="M21 16.2l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z"
-          fill="#ffe9a3"
-        />
-      </svg>
+        G
+      </span>
 
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[18px] font-bold tracking-[-0.02em] text-ink sm:text-[20px]">
-          GoldenSpin<span className="text-gold-gradient">HQ</span>
+        <span className="font-display text-[19px] font-bold tracking-[-0.025em] text-ink">
+          GoldenSpin<span className="gold-text">HQ</span>
         </span>
-        {/* Hidden under 360px: this tagline is the longest in the network, and
-            at 320px the mark plus it left no room for the header's menu
-            button, which was pushed half off the screen. */}
+        {/* Hidden under 400px: the longest tagline in the network, and on a
+            narrow phone the mark plus it leaves no room for the menu button. */}
         <span
-          className={`mt-[5px] text-[9px] font-semibold uppercase tracking-[0.2em] max-[359px]:hidden ${
+          className={`mt-[5px] text-[11px] font-bold uppercase tracking-[0.08em] max-[25rem]:hidden ${
             onDark ? 'text-night-muted' : 'text-muted'
           }`}
         >
           The gold standard in free spins
         </span>
+        <span className="sr-only"> home</span>
       </span>
     </Link>
   )

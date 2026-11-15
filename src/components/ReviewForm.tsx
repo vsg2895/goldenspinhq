@@ -188,7 +188,7 @@ export default function ReviewForm({ casinoSlug }: { casinoSlug: string }) {
         {errors.body && <p className={errorText}>{errors.body}</p>}
       </div>
 
-      <button type="submit" disabled={loading} className="btn-gold mt-5 min-h-[46px] rounded-full px-6 text-[15px] font-bold transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60">
+      <button type="submit" disabled={loading} className="btn-g mt-5 min-h-[46px] px-6 text-[15px] focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
         {COPY.reviews.submit}
       </button>
     </form>

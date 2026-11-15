@@ -4,9 +4,6 @@ import { resolveImageUrl } from '@/lib/images'
 import { COPY } from '@/constants/copy'
 import type { CasinoWithAttachment } from '@shared/types/casino'
 
-/** How many region chips a card shows before collapsing the rest into a count. */
-const REGIONS_SHOWN = 3
-
 function Stars({ rating }: { rating: number }) {
   // `Math.round` rather than a partial star: the ratings are whole or half
   // numbers and a half-filled glyph at 18px reads as a rendering fault. The
@@ -15,7 +12,7 @@ function Stars({ rating }: { rating: number }) {
 
   return (
     <span
-      className="inline-flex items-center tracking-[2px] text-[18px] leading-none"
+      className="inline-flex items-center tracking-[1px] text-base leading-none"
       role="img"
       aria-label={`${rating} out of 5`}
     >
@@ -28,29 +25,30 @@ function Stars({ rating }: { rating: number }) {
   )
 }
 
+/** The grid the cards sit in — the mockup's `.cgrid`: 3 / 2 / 1 across. */
+export const CASINO_GRID = 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'
+
+/** The gift mark on the bonus plate. Decoration. */
+function GiftIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+      <rect x="3" y="8" width="18" height="13" rx="2" />
+      <path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z" />
+    </svg>
+  )
+}
+
 /**
- * BetPulseHQ — the ranked row.
+ * A casino as a gold-edged card — `.cc` in sites/goldenspinhq-redesign.html:
+ * the logo raised on a gold glow, the first region it accepts, the name and
+ * rating, the bonus on a dashed gold plate, and the two actions. On hover or
+ * keyboard focus the hairline frame turns to polished gold and the card lifts
+ * (globals.css).
  *
- * Three columns on desktop: the operator's logo at a size you
- * can actually recognise, the reading itself (name · rating · bonus · regions),
- * and the two actions. Taken from `.ccard` in sites/betpulsehq.html.
- *
- * ── Why a grid and not a flex row ───────────────────────────────────────────
- *
- * Because the logo column has to be the SAME WIDTH on every row. Operator logos
- * arrive at wildly different aspect ratios, and under `flex` each row sized its
- * own logo box to its own artwork — so a list of seven casinos had seven
- * different left edges on the text beside it. A grid track fixes the column
- * once for the whole list.
- *
- * ── What this card does NOT show ────────────────────────────────────────────
- *
- * The mockup gives each row an "Avg. payout time" chip and a pulse score out of
- * five. Neither has a column behind it on a site configured like this one, and
- * inventing a withdrawal time per operator would be the single most damaging
- * thing this page could do — it is the number a reader would act on. The chips
- * carry `countries` instead, which is real, attached per casino, and the same
- * fact the mockup's green chips were showing.
+ * NO RANK BADGE. The mockup pins "#1", "#2"… to each card; the network rule is
+ * that no casino card shows a rank — the `<ol>` order is the ranking. `rank`
+ * is still accepted so callers did not have to change. The chip is real
+ * attached data (`countries`), with a count for the rest.
  */
 export default function CasinoCard({
   casino,
@@ -58,116 +56,68 @@ export default function CasinoCard({
   casino: CasinoWithAttachment
   rank?: number
 }) {
-  // Card shows the casino's "Image" (logo), NOT the wide "Banner Image" (that's
-  // used big on the single casino page). Falls back to the banner if no Image.
+  // The casino's "Image" (logo), NOT the wide "Banner Image" used big on the
+  // casino page. Falls back to the banner if there is no Image.
   const image = resolveImageUrl(casino.image_path ?? casino.banner_image)
 
   const regions = casino.countries ?? []
-  const shownRegions = regions.slice(0, REGIONS_SHOWN)
-  const extraRegions = regions.length - shownRegions.length
+  const firstRegion = regions[0]
 
   return (
-    <li
-      className="
-        grid items-center gap-x-5 gap-y-4 rounded-[18px] border border-line bg-paper p-[18px]
-        transition-[box-shadow,border-color] duration-200
-        hover:border-brand/50 hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.6)]
-        [grid-template-areas:'logo''info''act'] [grid-template-columns:1fr]
-        md:gap-x-6 md:p-[22px] md:[grid-template-areas:'logo_info''act_act'] md:[grid-template-columns:140px_1fr]
-        lg:[grid-template-areas:'logo_info_act'] lg:[grid-template-columns:180px_1fr_auto] lg:p-6
-      "
-    >
-
-      {/* The logo plate. Fixed height, contained artwork, so a tall logo and a
-          wide one occupy the same box and the rows stay aligned.
-
-          WHITE, not `cream`. Operator logos arrive as artwork with their own
-          white ground baked in, so on a plate of any other colour the artwork's
-          own square shows through as a hard white rectangle floating inside the
-          tile — which is exactly how it looked on the dark brands, where
-          `cream` is a deep green or plum. A white plate lets the logo's ground
-          merge with it, and the result is the single rounded card
-          partnerplaypro has always shown.
-
-          It is a LITERAL white rather than a token on purpose: this surface
-          belongs to the logo, not to the theme, so it must stay white on a
-          brand whose palette inverts. When there is no artwork the operator's
-          NAME fills the plate instead. */}
-      <div className="flex h-[90px] items-center justify-center overflow-hidden rounded-xl border border-line bg-white p-2.5 [grid-area:logo] lg:h-[110px]">
-        {image ? (
-          <Image
-            src={image}
-            alt={`${casino.name} logo`}
-            width={360}
-            height={220}
-            sizes="180px"
-            className="max-h-[70px] w-auto lg:max-h-[90px]"
-            style={{ objectFit: 'contain' }}
-          />
-        ) : (
-          <span className="font-display text-center text-[15px] font-extrabold leading-tight tracking-[-0.02em] text-brand-ink [overflow-wrap:anywhere] lg:text-[19px]">
-            {casino.name}
-          </span>
-        )}
-      </div>
-
-      <div className="min-w-0 [grid-area:info]">
-        <h3 className="font-display text-[21px] font-bold leading-tight text-ink lg:text-[26px]">
-          {casino.name}
-        </h3>
-
-        <div className="my-1.5 flex items-center gap-2">
-          <Stars rating={casino.rating} />
-          <span className="text-[15px] font-semibold text-muted tabular-nums">
-            {casino.rating.toFixed(1)}
-          </span>
+    <li className="cc rounded-3xl p-[1.5px]">
+      <div className="flex h-full flex-col overflow-hidden rounded-[22.5px] bg-[linear-gradient(180deg,var(--color-surface)_0%,var(--color-paper)_55%)]">
+        <div className="cc-stage relative flex justify-center px-5 pb-[18px] pt-[22px]">
+          {firstRegion && (
+            <span className="absolute right-4 top-4 rounded-full bg-win-bg px-[9px] py-[3px] text-xs font-bold text-win">
+              {firstRegion.name}
+              {regions.length > 1 && <> +{regions.length - 1}<span className="sr-only"> more regions</span></>}
+            </span>
+          )}
+          {/* The logo plate. WHITE: operator logos arrive with their own white
+              ground baked in. The image fills the plate (contained), so a small
+              logo file is never drawn smaller than its box. */}
+          <div className="cc-logo mt-[22px] flex h-[92px] w-[150px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-2.5 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.6)]">
+            {image ? (
+              <Image src={image} alt={`${casino.name} logo`} width={300} height={184} sizes="150px" className="h-full w-full object-contain" />
+            ) : (
+              <span className="text-center text-base font-extrabold text-cream [overflow-wrap:anywhere]">{casino.name}</span>
+            )}
+          </div>
         </div>
 
-        {casino.bonuses && (
-          <p className="line-clamp-2 text-[16px] font-bold text-brand lg:text-[17.5px]">
-            {casino.bonuses}
+        <div className="flex flex-1 flex-col gap-3 px-[22px] pb-[22px] pt-1 text-center">
+          <h3 className="font-display text-2xl font-bold leading-[1.1] text-ink [overflow-wrap:anywhere]">{casino.name}</h3>
+          <p className="-mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-ink-soft">
+            <Stars rating={casino.rating} />
+            <span className="tabular-nums">{casino.rating.toFixed(1)}</span>
           </p>
-        )}
 
-        {shownRegions.length > 0 && (
-          <ul className="mt-2.5 flex flex-wrap gap-2">
-            {shownRegions.map((country) => (
-              <li
-                key={country.id}
-                className="inline-flex items-center rounded-full bg-win-bg px-[11px] py-1 text-[13px] font-semibold text-win"
-              >
-                {country.name}
-              </li>
-            ))}
-            {extraRegions > 0 && (
-              /* A count, not a tooltip: the full list is on the review page,
-                 and a hover affordance would be invisible on a phone. */
-              <li className="inline-flex items-center rounded-full bg-surface px-[11px] py-1 text-[13px] font-semibold text-ink-soft">
-                +{extraRegions} more
-              </li>
-            )}
-          </ul>
-        )}
-      </div>
+          {casino.bonuses && (
+            <div className="flex items-center gap-3 rounded-2xl border border-dashed border-brand/45 bg-brand-tint px-3.5 py-3 text-left">
+              <span className="gold-fill flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl text-brand-ink">
+                <GiftIcon />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand">{COPY.casinos.headlineOffer}</span>
+                <span className="block font-display text-base font-bold leading-[1.3] text-ink [overflow-wrap:anywhere]">{casino.bonuses}</span>
+              </span>
+            </div>
+          )}
 
-      {/* Actions. Stacked in their own column on a wide card, side by side when
-          the card is mid-width, full width on a phone — so neither button ever
-          has to wrap its label. */}
-      <div className="grid gap-2.5 [grid-area:act] md:grid-cols-2 lg:min-w-[220px] lg:grid-cols-1">
-        <a
-          href={casino.attachment.affiliate_url}
-          target="_blank"
-          rel="nofollow sponsored noopener"
-          className="inline-flex min-h-[46px] items-center justify-center rounded-full btn-gold px-6 text-center text-[15px] font-bold transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-        >
-          {COPY.casinos.visitCasino}
-        </a>
-        <Link
-          href={`/casinos/${casino.slug}`}
-          className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-line bg-paper px-6 text-center text-[15px] font-bold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {COPY.casinos.readReview}
-        </Link>
+          <div className="mt-auto flex flex-col gap-2 pt-1">
+            <a
+              href={casino.attachment.affiliate_url}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              className="btn-g min-h-[46px] w-full px-5 text-[15px]"
+            >
+              {COPY.casinos.visitCasino}
+            </a>
+            <Link href={`/casinos/${casino.slug}`} className="btn-o min-h-[46px] w-full px-5 text-[15px]">
+              {COPY.casinos.readReview}
+            </Link>
+          </div>
+        </div>
       </div>
     </li>
   )

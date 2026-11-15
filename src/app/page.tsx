@@ -6,10 +6,12 @@ import type { BonusSection } from '@/lib/api'
 import { buildItemListSchema, buildWebPageSchema, jsonLdScript, buildFaqSchema, SHARE_IMAGES } from '@/lib/seo'
 import { COPY } from '@/constants/copy'
 import { FAQ_ITEMS } from '@/constants/faq'
-import CasinoCard from '@/components/CasinoCard'
+import CasinoCard, { CASINO_GRID } from '@/components/CasinoCard'
 import BonusCategoryNav from '@/components/BonusCategoryNav'
+import BonusTickets from '@/components/BonusTickets'
 import CategoryNav from '@/components/CategoryNav'
-import SpecialOfferCard from '@/components/SpecialOfferCard'
+import FaqGrid from '@/components/FaqGrid'
+import SpecialOfferCard, { OFFER_GRID } from '@/components/SpecialOfferCard'
 import type { Category } from '@shared/types/category'
 import type { CasinoWithAttachment } from '@shared/types/casino'
 import type { SpecialOffer } from '@shared/types/specialOffer'
@@ -18,6 +20,13 @@ import { casinosHeading } from '@/lib/categories'
 
 /** Offers shown per bonus type in the home page's Bonuses section — one row. */
 const HOME_BONUSES_PER_CATEGORY = 3
+
+/** The path's three marks — claim (a gift), spin (a turn), cash out (a note). Decoration. */
+const PATH_ICONS = [
+  <svg key="claim" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z" /></svg>,
+  <svg key="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg>,
+  <svg key="cash" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="6" width="20" height="13" rx="2" /><circle cx="12" cy="12.5" r="2.5" /><path d="M6 10v5M18 10v5" /></svg>,
+]
 
 const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? ''
 const YEAR = new Date().getFullYear()
@@ -129,107 +138,94 @@ export default async function HomePage({ searchParams }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(graph) }} />
 
       <main>
-        {/* Hero.
-
-            Centred, with the headline on a measure of its own: at 84px a line
-            that crosses the full 1,160px loses the reader between its ends, so
-            the column is capped and centred inside the section instead.
-
-            The ECG trace runs behind it at 12% — the brand's own mark, used as
-            texture. It is clipped by the section's `overflow-hidden` and hidden
-            from assistive tech: it carries no information. */}
-        <section className="hero-wash relative overflow-hidden">
-          {/* NO decorative layer here.
-
-              The sibling this was cloned from painted an ECG trace behind the
-              headline — that was its brand, literally its name. This design
-              carries a single gold ellipse bleeding from the top edge instead
-              (see `.hero-wash`), and the headline is the only thing in the
-              band. Leaving the trace in would have been decoration borrowed
-              from another brand's identity. */}
-          <div className="relative mx-auto max-w-[1160px] px-5 pb-8 pt-8 text-center sm:pb-14 sm:pt-[72px] lg:pb-[56px]">
-            <div className="mx-auto max-w-[960px]">
-              {/* The eyebrow, with the heartbeat. One piece of motion on the
-                  site, and `prefers-reduced-motion` stops it — see
-                  globals.css. */}
-              <p className="inline-flex items-center gap-2.5 rounded-full border border-line bg-paper px-3.5 py-1.5 text-[11px] font-bold uppercase sm:px-[18px] sm:py-2 sm:text-[12.5px] tracking-[0.18em] text-ink-soft">
-                <span
-                  className="pulse-dot h-2 w-2 shrink-0 rounded-full bg-brand"
-                  aria-hidden
-                />
+        {/* Hero — the claim and the two ways in on the left; on the right a
+            worked example of why a headline number is not a value. */}
+        <section className="hero-glow relative overflow-hidden border-b border-line">
+          <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-11 px-4 pb-12 pt-12 min-[61.25rem]:grid-cols-2 min-[61.25rem]:pb-14 min-[61.25rem]:pt-16">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-line-soft bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-brand">
                 {COPY.home.heroEyebrow}
               </p>
-
-              <h1 className="font-display mx-auto mb-3 mt-4 text-[30px] sm:mb-[22px] sm:mt-[26px] font-bold leading-[1.08] text-balance text-ink sm:text-[52px] lg:text-[72px]">
-                {COPY.home.heroHeadline}{' '}
-                {/* The highlight sits on a pale terracotta underline rather
-                    than being a block of colour: the mockup's `em::after`. The
-                    bar is a child with a negative z-index against a
-                    `relative`, `isolate`d span, so it paints behind the glyphs
-                    without escaping into the section's own stacking context
-                    and landing under the hero wash. */}
-                {/* The highlighted words wear the GRADIENT, clipped to the
-                    glyphs — this design's signature, and the reason the pale
-                    underline bar the dark sibling uses is gone: a tinted bar
-                    behind gradient type muddies both. See `.text-gold-gradient`
-                    for the @supports guard that keeps the words readable if
-                    background-clip is unavailable. */}
-                <span className="text-gold-gradient whitespace-nowrap">
-                  {COPY.home.heroHighlight}
-                </span>
+              <h1 className="mt-5 font-display text-[40px] font-extrabold leading-[1.02] text-balance text-ink sm:text-[clamp(40px,5.8vw,74px)]">
+                {COPY.home.heroHeadline} <span className="gold-text">{COPY.home.heroHighlight}</span>
               </h1>
-
-              <p className="mx-auto mb-5 max-w-[640px] text-pretty text-[15px] sm:mb-[34px] sm:text-[17px] leading-relaxed text-ink-soft lg:text-[20px]">
-                {COPY.home.heroSubtitle}
-              </p>
-
-              <div className="flex flex-col justify-center gap-2.5 sm:gap-3.5 sm:flex-row">
-                <Link
-                  href="/casinos"
-                  className="inline-flex min-h-[3.25rem] w-full sm:w-auto whitespace-nowrap items-center sm:min-h-[52px] sm:flex-none justify-center rounded-full btn-gold px-6 py-3.5 text-base sm:px-[26px] sm:py-4 sm:text-[15.5px] font-bold transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                >
+              <p className="mt-[22px] max-w-[520px] text-lg text-ink-soft">{COPY.home.heroSubtitle}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/casinos" className="btn-g min-h-12 px-6 text-[15px]">
                   {COPY.home.featuredCasinos}
                 </Link>
                 {anyOffersVisible && (
-                  <Link
-                    href="/special-offers"
-                    className="inline-flex min-h-[3.25rem] w-full sm:w-auto whitespace-nowrap items-center sm:min-h-[52px] sm:flex-none justify-center rounded-full border border-line bg-paper px-6 py-[13px] text-base sm:px-[26px] sm:py-4 sm:text-[15.5px] font-bold text-ink transition-all hover:-translate-y-px hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                  >
+                  <Link href="/special-offers" className="btn-o min-h-12 px-6 text-[15px]">
                     {COPY.home.specialOffers}
                   </Link>
                 )}
               </div>
             </div>
+
+            <aside aria-labelledby="compare-heading" className="rounded-[26px] border border-line-soft bg-paper p-[18px] sm:p-[22px]">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h2 id="compare-heading" className="font-display text-xl font-bold text-ink">{COPY.home.compareTitle}</h2>
+                <span className="rounded-full border border-line-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-muted">{COPY.home.compareNote}</span>
+              </div>
+              <p className="mt-1 text-sm text-ink-soft">{COPY.home.compareIntro}</p>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {COPY.home.compareOffers.map((example, i) => {
+                  const better = i === 1
+                  return (
+                    <div
+                      key={example.tag}
+                      className={`rounded-[18px] border-[1.5px] p-4 ${better ? 'border-brand bg-[linear-gradient(160deg,rgba(233,185,73,0.12),var(--color-surface)_60%)]' : 'border-line-soft bg-surface'}`}
+                    >
+                      <span className={`inline-block rounded-full px-[9px] py-[3px] text-[11px] font-extrabold uppercase tracking-[0.1em] ${better ? 'gold-fill text-brand-ink' : 'bg-rose-tint text-accent'}`}>
+                        {example.tag}
+                      </span>
+                      <p className="mt-2.5 font-display text-[clamp(30px,3.6vw,40px)] font-extrabold leading-none text-ink">
+                        {example.headline}
+                        <small className="mt-1 block font-sans text-[13px] font-semibold tracking-normal text-ink-soft">{example.caption}</small>
+                      </p>
+                      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1.5 text-sm">
+                        {example.terms.map((term) => (
+                          <div key={term.label} className="contents">
+                            <dt className="text-muted">{term.label}</dt>
+                            <dd className="text-right font-bold text-ink">{term.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  )
+                })}
+              </div>
+              <p className="mt-3.5 flex items-start gap-3 rounded-[14px] bg-raise p-3.5 text-sm leading-normal text-ink">
+                <span aria-hidden className="gold-text text-lg font-extrabold">★</span>
+                <span>
+                  <b className="text-brand-dark">{COPY.home.compareVerdictLead}</b> {COPY.home.compareVerdict}
+                </span>
+              </p>
+            </aside>
           </div>
         </section>
 
-        {/* Casinos by category */}
-        <section className="px-5 pt-8 sm:pt-[72px]" aria-labelledby="top-casinos-heading">
-          <div className="mx-auto max-w-[1160px]">
-            <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
-              <div>
-                <h2
-                  id="top-casinos-heading"
-                  className="font-display text-[24px] font-extrabold leading-[1.08] text-ink sm:text-[36px] lg:text-[44px]"
-                >
-                  {COPY.home.topCasinosTitle}
-                </h2>
-                <p className="mt-1 text-[15px] text-ink-soft sm:mt-2 sm:text-[17px]">{COPY.home.topCasinosSubtitle}</p>
-              </div>
-            </div>
+        {/* The ranking — category filters, then the casinos as gold-edged cards. */}
+        <section className="py-14 sm:py-[72px]" aria-labelledby="top-casinos-heading">
+          <div className="mx-auto max-w-[1200px] px-4">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">{COPY.home.rankingLabel}</p>
+            <h2 id="top-casinos-heading" className="mt-2.5 font-display text-[30px] font-bold leading-[1.04] text-ink sm:text-[clamp(30px,4.2vw,50px)]">
+              {COPY.home.topCasinosTitle}
+            </h2>
+            <p className="mt-3 max-w-[540px] text-ink-soft">{COPY.home.topCasinosSubtitle}</p>
 
             {categories.length > 0 && selected && (
-              <div className="mb-5 sm:mb-6">
+              <div className="mt-6">
                 <CategoryNav categories={categories} selected={selected} />
               </div>
             )}
 
             {casinos.length === 0 ? (
-              <p className="rounded-[18px] border border-dashed border-line bg-paper p-10 text-center text-muted">
+              <p className="mt-6 rounded-[18px] border border-dashed border-line bg-paper p-10 text-center text-muted">
                 {COPY.casinos.noResults}
               </p>
             ) : (
-              <ol className="flex flex-col gap-3.5">
+              <ol className={`mt-7 ${CASINO_GRID}`}>
                 {casinos.map((casino, i) => (
                   <CasinoCard key={casino.id} casino={casino} rank={i + 1} />
                 ))}
@@ -237,205 +233,97 @@ export default async function HomePage({ searchParams }: Props) {
             )}
 
             {activeCategory && hasMoreCasinos && (
-              <div className="mt-9 text-center">
-                <Link
-                  href={`/categories/${selected}`}
-                  aria-label={`See all ${casinosHeading(activeCategory.name)}`}
-                  className="inline-flex min-h-[46px] items-center rounded-full border border-line bg-paper px-7 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink"
-                >
-                  See More <span aria-hidden className="ml-1.5">→</span>
+              <div className="mt-6 flex justify-center">
+                <Link href={`/categories/${selected}`} className="btn-o min-h-12 px-6 text-[15px]">
+                  See more casinos<span className="sr-only"> — {casinosHeading(activeCategory.name)}</span> <span aria-hidden>→</span>
                 </Link>
               </div>
             )}
           </div>
         </section>
 
-        {/* Bonus types — directly under the casino list.
-
-            The casinos are what visitors came for, so they come first under
-            the hero; the bonus-type chips follow as the next way in.
-
-            Renders nothing when the site does not publish the Bonus area, so
-            the band collapses rather than leaving a gap. */}
+        {/* Bonus types as coins. Renders nothing without a Bonus area. */}
         {bonusSections.length > 0 && (
-          <section className="px-5 pt-10 sm:pt-14">
-            <div className="mx-auto max-w-[1160px]">
-              {/* The panel, lit from two corners. THIS IS A DARK SITE: `paper` is a
-                  deep plum, so the glows ADD light instead of tinting it. Gold
-                  leads and a rose-plum answers it in the opposite corner —
-                  two golds would have been one note twice, and this brand's
-                  whole identity is gold ON plum. No drop shadow: a dark shadow
-                  on a dark ground shows nothing, so the border separates */}
-              <div className="relative overflow-hidden rounded-3xl border border-line bg-paper p-6">
-                {/* Decoration only. No -z-10: the panel paints its own
-                    background, and a layer sent behind it would never be seen.
-                    `overflow-hidden` on the panel is what keeps these discs
-                    inside the rounded corners instead of bleeding past them. */}
-                <div aria-hidden className="pointer-events-none absolute inset-0">
-                  <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(232,180,60,0.10),transparent_62%)]" />
-                  <div className="absolute -left-24 -top-28 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,212,107,0.16),transparent_70%)] blur-2xl" />
-                  <div className="absolute -right-20 -bottom-28 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(201,104,158,0.16),transparent_70%)] blur-2xl" />
-                </div>
-
-                {/* `relative` so the content sits above the decoration. */}
-                <div className="relative">
-                  <BonusCategoryNav sections={bonusSections} />
-                </div>
-              </div>
+          <section className="pb-14 sm:pb-[72px]">
+            <div className="mx-auto max-w-[1200px] px-4">
+              <BonusCategoryNav sections={bonusSections} />
             </div>
           </section>
         )}
 
-        {/* How the pulse works — the method, in the order it happens.
-
-            Numbered because these three ARE a sequence: each step runs on the
-            output of the one before it. A numbered set that is not ordered is
-            decoration; this one is information, which is the test the markers
-            have to pass to earn their place. */}
-        <section className="px-5 pt-[72px]" aria-labelledby="method-heading">
-          <div className="mx-auto max-w-[1160px]">
-            <div className="mb-6">
-              <h2
-                id="method-heading"
-                className="font-display text-[28px] font-extrabold leading-[1.08] text-ink sm:text-[36px] lg:text-[44px]"
-              >
-                {COPY.home.methodTitle}
-              </h2>
-              <p className="mt-2 text-[17px] text-ink-soft">{COPY.home.methodSubtitle}</p>
-            </div>
-            <ol className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-              {COPY.home.methodSteps.map((step) => (
+        {/* How we test a spin offer — claim → spin → cash out, three dots on a
+            dashed gold line (vertical while the steps stack). */}
+        <section className="border-y border-line bg-paper py-14 sm:py-[72px]" aria-labelledby="method-heading">
+          <div className="mx-auto max-w-[1200px] px-4">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">{COPY.home.methodLabel}</p>
+            <h2 id="method-heading" className="mt-2.5 font-display text-[30px] font-bold leading-[1.04] text-ink sm:text-[clamp(30px,4.2vw,50px)]">
+              {COPY.home.methodTitle}
+            </h2>
+            <p className="mt-3 max-w-[540px] text-ink-soft">{COPY.home.methodSubtitle}</p>
+            <ol className="path relative mt-[34px] grid grid-cols-1 gap-7 min-[61.25rem]:grid-cols-3 min-[61.25rem]:gap-0">
+              {COPY.home.methodSteps.map((step, i) => (
                 <li
                   key={step.kicker}
-                  className="rounded-[18px] border border-line bg-paper p-[26px]"
+                  className="relative grid grid-cols-[60px_minmax(0,1fr)] items-start gap-x-4 gap-y-1 min-[61.25rem]:flex min-[61.25rem]:flex-col min-[61.25rem]:items-center min-[61.25rem]:px-[18px] min-[61.25rem]:text-center"
                 >
-                  <p className="font-display text-[15px] font-extrabold tracking-[0.08em] text-brand">
-                    {step.kicker}
-                  </p>
-                  <h3 className="font-display mb-2 mt-2.5 text-[22px] font-bold text-ink">
-                    {step.title}
-                  </h3>
-                  <p className="text-[15.5px] leading-relaxed text-ink-soft">{step.body}</p>
+                  <span aria-hidden className="relative z-[1] row-span-3 flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-brand bg-cream text-brand">
+                    {PATH_ICONS[i]}
+                  </span>
+                  <p className="mt-1 text-xs font-extrabold uppercase tracking-[0.14em] text-brand min-[61.25rem]:mt-3.5">{step.kicker}</p>
+                  <h3 className="font-display text-[22px] font-bold text-ink min-[61.25rem]:mt-1.5">{step.title}</h3>
+                  <p className="text-[15px] text-ink-soft min-[61.25rem]:mt-2.5 min-[61.25rem]:max-w-[340px]">{step.body}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* Bonuses — one heading, then a block per bonus type, like winpalack.
-            Built from the same getBonusArea payload as the chips and the
-            header/footer Bonuses menus, so no block links to a type the menu
-            lacks. A site without the Bonus area keeps the flat grid below. */}
+        {/* Bonuses — a group of tickets per type, built from the same
+            getBonusArea payload as the coins and the menus. A site without
+            the Bonus area keeps the flat grid below. */}
         {bonusSections.length > 0 ? (
-          <section className="px-5 pt-[72px]" aria-labelledby="bonus-heading">
-            <div className="mx-auto max-w-[1160px]">
-              <div className="mb-6 flex items-end justify-between gap-4">
-                <h2
-                  id="bonus-heading"
-                  className="font-display text-[28px] font-extrabold leading-[1.08] text-ink sm:text-[36px] lg:text-[44px]"
-                >
+          <section className="py-14 sm:py-[72px]" aria-labelledby="bonus-heading">
+            <div className="mx-auto max-w-[1200px] px-4">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <h2 id="bonus-heading" className="font-display text-[30px] font-bold leading-[1.04] text-ink sm:text-[clamp(30px,4.2vw,50px)]">
                   {COPY.home.bonus}
                 </h2>
-                <Link
-                  href="/special-offers"
-                  className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap py-3 -my-3 text-[15px] font-bold text-brand transition-colors hover:text-brand-dark sm:inline-flex"
-                >
-                  {COPY.home.viewAll} <span aria-hidden>→</span>
+                <Link href="/special-offers" className="-my-3 inline-flex min-h-11 items-center py-3 font-bold text-brand transition-colors hover:text-brand-dark">
+                  {COPY.home.viewAll}<span className="sr-only"> bonuses</span> <span aria-hidden className="ml-1">→</span>
                 </Link>
               </div>
-              <div className="space-y-12">
-                {bonusSections.map((section) => (
-                  /* id: /#bonus-<slug> anchors, as on winpalack; scroll-mt clears the sticky header. */
-                  <div key={section.id} id={`bonus-${section.slug}`} className="scroll-mt-24">
-                    <div className="mb-5">
-                      <h3 className="font-display text-xl font-bold text-ink sm:text-2xl">
-                        <Link href={`/bonuses/${section.slug}`} className="transition-colors hover:text-brand-dark">
-                          {section.name}
-                        </Link>
-                      </h3>
-                      {section.description && <p className="mt-1 text-ink-soft">{section.description}</p>}
-                    </div>
-                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {section.offers.map((offer) => <SpecialOfferCard key={offer.id} offer={offer} />)}
-                    </div>
-                    <div className="mt-5">
-                      <Link href={`/bonuses/${section.slug}`} aria-label={`${COPY.home.seeMore} — ${section.name}`} className="inline-flex min-h-[46px] items-center rounded-full border border-line bg-paper px-7 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink">
-                        {COPY.home.seeMore} →
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-9 text-center">
-                <Link href="/special-offers" aria-label={COPY.home.seeAllBonuses} className="inline-flex min-h-[46px] items-center rounded-full border border-line bg-paper px-7 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink">
-                  {COPY.home.seeAllBonuses} →
-                </Link>
-              </div>
+              <BonusTickets sections={bonusSections} />
             </div>
           </section>
         ) : topOffers.length > 0 && (
-          <section className="px-5 pt-[72px]" aria-labelledby="offers-heading">
-            <div className="mx-auto max-w-[1160px]">
-              <div className="mb-6 flex items-end justify-between gap-4">
-                <h2
-                  id="offers-heading"
-                  className="font-display text-[28px] font-extrabold leading-[1.08] text-ink sm:text-[36px] lg:text-[44px]"
-                >
+          <section className="py-14 sm:py-[72px]" aria-labelledby="offers-heading">
+            <div className="mx-auto max-w-[1200px] px-4">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <h2 id="offers-heading" className="font-display text-[30px] font-bold leading-[1.04] text-ink sm:text-[clamp(30px,4.2vw,50px)]">
                   {COPY.home.specialOffers}
                 </h2>
-                <Link
-                  href="/special-offers"
-                  className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap py-3 -my-3 text-[15px] font-bold text-brand transition-colors hover:text-brand-dark sm:inline-flex"
-                >
-                  {COPY.home.viewAll} <span aria-hidden>→</span>
+                <Link href="/special-offers" className="-my-3 inline-flex min-h-11 items-center py-3 font-bold text-brand transition-colors hover:text-brand-dark">
+                  {COPY.home.viewAll}<span className="sr-only"> special offers</span> <span aria-hidden className="ml-1">→</span>
                 </Link>
               </div>
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className={`mt-6 ${OFFER_GRID}`}>
                 {topOffers.map((offer) => (
                   <SpecialOfferCard key={offer.id} offer={offer} />
                 ))}
-              </div>
-
-              <div className="mt-9 text-center">
-                <Link
-                  href="/special-offers"
-                  aria-label="See all special offers"
-                  className="inline-flex min-h-[46px] items-center rounded-full border border-line bg-paper px-7 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink"
-                >
-                  See More <span aria-hidden className="ml-1.5">→</span>
-                </Link>
               </div>
             </div>
           </section>
         )}
 
-        {/* FAQ — rendered visibly because FAQPage structured data requires it.
-
-            A two-column grid, not three: these answers run to three or four
-            lines each, and a third column cuts the measure to the point where
-            every card becomes a paragraph of six short lines. */}
-        <section className="px-5 pb-4 pt-[72px]" aria-labelledby="faq-heading">
-          <div className="mx-auto max-w-[1160px]">
-            <h2
-              id="faq-heading"
-              className="font-display text-[28px] font-extrabold leading-[1.08] text-ink sm:text-[36px] lg:text-[44px]"
-            >
+        {/* FAQ — two columns of question cards. Every answer is in the HTML,
+            which the FAQPage schema above requires. */}
+        <section className={bonusSections.length > 0 || topOffers.length > 0 ? '' : 'pt-14 sm:pt-[72px]'} aria-labelledby="faq-heading">
+          <div className="mx-auto max-w-[1200px] px-4">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">{COPY.home.faqLabel}</p>
+            <h2 id="faq-heading" className="mt-2.5 font-display text-[30px] font-bold leading-[1.04] text-ink sm:text-[clamp(30px,4.2vw,50px)]">
               {COPY.home.faqTitle}
             </h2>
-            <dl className="mt-6 grid gap-3.5 lg:grid-cols-2">
-              {FAQ_ITEMS.map((item) => (
-                <div
-                  key={item.question}
-                  className="rounded-[18px] border border-line bg-paper p-[26px]"
-                >
-                  <dt className="font-display text-[19px] font-bold text-ink">{item.question}</dt>
-                  <dd className="mt-2.5 text-[15.5px] leading-relaxed text-ink-soft">
-                    {item.answer}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <FaqGrid items={FAQ_ITEMS} />
           </div>
         </section>
       </main>

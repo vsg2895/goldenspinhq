@@ -1,6 +1,6 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { resolveImageUrl } from '@/lib/images'
-import OfferBanner from '@/components/OfferBanner'
 import type { SpecialOffer } from '@shared/types/specialOffer'
 
 /**
@@ -15,95 +15,86 @@ import type { SpecialOffer } from '@shared/types/specialOffer'
  */
 export const CLAIMABLE_BONUS_CATEGORY = 'special-offers'
 
-// BetPulseHQ design: a white panel on the warm ground, with the banner
-// full-bleed across the top, the operator named above the offer, and the bonus
-// figure stated in the brand colour — the mockup's `.bonusbar`, at card size.
-export default function SpecialOfferCard({ offer }: { offer: SpecialOffer }) {
-  // Full-bleed banner across the top of the card (prefer the wide banner image).
-  const preview = resolveImageUrl(offer.banner_image ?? offer.image_path)
+/** The grid the tickets sit in — the mockup's `.tks`: 3 / 2 / 1 across. */
+export const OFFER_GRID = 'grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3'
+
+/** Up to two initials, for a casino with no logo artwork. */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+}
+
+/**
+ * An offer as a perforated ticket — `.tk` in sites/goldenspinhq-redesign.html:
+ * a stub with the casino's logo behind a dashed tear line, then whose offer it
+ * is, its name, the amount in pale gold and the way in. The whole ticket opens
+ * the offer (the title link is stretched over it) and its edge turns gold on
+ * hover; a Claim button sits above that layer.
+ *
+ * Claim belongs to the Special Offers bonus type and to nothing else:
+ *   Special Offers + link   →  Claim → the casino (the ticket itself is the
+ *                              way to the details)
+ *   Special Offers, NO link →  Claim → the offer's own page
+ *   any other bonus type    →  "Details →"
+ *
+ * `logo` lets a casino page pass its own logo: the offers it lists arrive
+ * without their casino attached. `heading` is the title's level — `h3` in a
+ * plain grid, `h4` under a bonus group's `h3`.
+ */
+export default function SpecialOfferCard({
+  offer,
+  logo: logoOverride,
+  heading: Heading = 'h3',
+}: {
+  offer: SpecialOffer
+  logo?: string | null
+  heading?: 'h3' | 'h4'
+}) {
+  const logo = logoOverride ?? resolveImageUrl(offer.casino?.image_path ?? offer.image_path)
+  const kicker = offer.casino?.name ?? offer.bonus_category_name ?? ''
 
   // Claim is a property of the bonus TYPE, not of whether a link happens
   // to be filled in. See CLAIMABLE_BONUS_CATEGORY.
   const claimable = offer.bonus_category_slug === CLAIMABLE_BONUS_CATEGORY
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[18px] border border-line bg-paper transition-[box-shadow,border-color] duration-200 hover:border-brand/50 hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.6)]">
-      {/* The banner is shown whole, on the backdrop every bonus block shares
-          — see OfferBanner. The box keeps its 16:9 shape so a grid of cards
-          stays a grid whatever ratio the artwork came in at, and the backdrop
-          renders even when a bonus has no artwork yet. */}
-      <Link href={`/special-offers/${offer.slug}`} className="relative block aspect-video overflow-hidden bg-cream">
-        <OfferBanner
-          src={preview}
-          alt={offer.title}
-          sizes="(max-width: 768px) 100vw, 400px"
-          zoomOnHover
-          /* The BONUS figure only — never the title as a stand-in. The
-             title is printed as a heading a few lines below, and setting it
-             on the banner as well made the same sentence appear twice in one
-             card. An offer with no bonus figure gets the bare ground, which
-             is the honest answer: there is nothing else to show. */
-          fallbackText={offer.bonuses}
-        />
-      </Link>
-      <div className="flex flex-1 flex-col gap-3 p-6">
-        {/* WHOSE bonus this is, above its name.
-        The title says what the offer gives; a card in a grid of twenty does
-        not say who gives it, which is the first thing someone comparing
-        offers needs. Bold and in the brand accent so it reads as a byline
-        rather than a second heading competing with the title below.
-        Rendered only when the casino is loaded — the relation is eager
-        loaded on every endpoint that feeds these cards, and a card without
-        it simply omits the line rather than printing a blank. */}
-        {offer.casino?.name && (
-          <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-win">
-            {offer.casino.name}
-          </p>
-        )}
-        <h3 className="font-display text-[19px] font-bold leading-tight text-ink">{offer.title}</h3>
-        {offer.bonuses && (
-          <p className="rounded-xl bg-brand-tint px-4 py-3 text-[15.5px] font-bold text-brand-dark">
-            {offer.bonuses}
-          </p>
-        )}
-        <span
-          className="text-[16px] leading-none tracking-[2px] text-gold"
-          role="img"
-          aria-label={`${offer.rating} out of 5`}
-        >
-          {'★'.repeat(offer.rating)}
-          <span className="text-line-soft" aria-hidden>
-            {'★'.repeat(5 - offer.rating)}
-          </span>
-        </span>
-        <div className="mt-auto flex gap-2.5 pt-2">
-          {/*
-            * Claim belongs to the Special Offers bonus type and to nothing else.
-            *
-            * Three states, and the middle one is why this is not just
-            * `offer.affiliate_url &&`:
-            *
-            *   Special Offers + link   →  Details · Claim → the casino
-            *   Special Offers, NO link →  Claim alone, leading to the offer's own
-            *                              page, where the terms and the operator
-            *                              are. One button rather than two to the
-            *                              same place.
-            *   any other bonus type    →  Details alone. A Free Spins or Cashback
-            *                              card is a link to a write-up, not a
-            *                              call to action.
-            */}
-          {!(claimable && !offer.affiliate_url) && (
-            <Link href={`/special-offers/${offer.slug}`} className="flex min-h-[46px] flex-1 items-center justify-center rounded-full border border-line bg-paper px-3 text-center text-[15px] font-bold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Details</Link>
+    <article className="tk relative grid grid-cols-[72px_minmax(0,1fr)] overflow-hidden rounded-[18px] border-[1.5px] border-line bg-paper">
+      <span aria-hidden className="flex items-center justify-center border-r-2 border-dashed border-line-soft bg-surface p-2.5">
+        <span className="flex h-[52px] w-[52px] items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 text-xs font-extrabold text-cream">
+          {logo ? (
+            <Image src={logo} alt="" width={104} height={104} sizes="52px" className="h-full w-full object-contain" />
+          ) : (
+            initials(kicker || offer.title)
           )}
-          {claimable && (
+        </span>
+      </span>
+      <div className="flex min-w-0 flex-col gap-[3px] px-4 py-3.5">
+        {kicker && <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">{kicker}</p>}
+        <Heading className="text-[15px] font-bold leading-[1.3] text-ink [overflow-wrap:anywhere]">
+          <Link href={`/special-offers/${offer.slug}`} className="after:absolute after:inset-0 after:rounded-[18px] after:content-['']">
+            {offer.title}
+          </Link>
+        </Heading>
+        {offer.bonuses && <p className="text-sm font-bold leading-[1.35] text-brand-dark [overflow-wrap:anywhere]">{offer.bonuses}</p>}
+        <span className="text-[13px] leading-none tracking-[1px] text-gold" role="img" aria-label={`${offer.rating} out of 5`}>
+          {'★'.repeat(offer.rating)}
+          <span className="text-line-soft" aria-hidden>{'★'.repeat(5 - offer.rating)}</span>
+        </span>
+        <div className="relative z-10 mt-1.5 flex items-center gap-3">
+          {claimable ? (
             offer.affiliate_url ? (
-              <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="flex min-h-[46px] flex-1 items-center justify-center rounded-full btn-gold px-3 text-center text-[15px] font-bold transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0">Claim</a>
+              <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="btn-g min-h-11 px-5 text-sm">Claim</a>
             ) : (
-              // No affiliate URL of its own: the offer's page is the only place that
-              // can actually lead to the operator, so Claim goes there rather than
-              // nowhere. An internal link, so no sponsored rel.
-              <Link href={`/special-offers/${offer.slug}`} className="flex min-h-[46px] flex-1 items-center justify-center rounded-full btn-gold px-3 text-center text-[15px] font-bold transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0">Claim</Link>
+              // No affiliate URL of its own: the offer's page is the only place
+              // that can lead to the operator. An internal link, so no sponsored rel.
+              <Link href={`/special-offers/${offer.slug}`} className="btn-g min-h-11 px-5 text-sm">Claim</Link>
             )
+          ) : (
+            <span aria-hidden className="text-[13px] font-bold text-brand">Details →</span>
           )}
         </div>
       </div>
