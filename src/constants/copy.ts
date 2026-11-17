@@ -194,7 +194,7 @@ export const COPY = {
   newsletter: {
     title: 'New spin offers, every Friday.',
     subtitle: 'What landed this week, what the terms actually say, and which offers quietly got worse.',
-    placeholder: 'Email address',
+    placeholder: 'Email for spin offers worth claiming',
     button: 'Subscribe',
     checking: 'Checking…',
     // The spam line is NOT optional wording. This is a double opt-in list: an
@@ -242,6 +242,9 @@ export const COPY = {
     ratingLabel: 'Rating',
     titleLabel: 'Headline (optional)',
     bodyLabel: 'Your verdict',
+    namePlaceholder: 'First name or nickname',
+    emailPlaceholder: 'you@example.com',
+    titlePlaceholder: 'One line on what the spins were worth',
     bodyPlaceholder: 'How did it actually go — spins, wagering, withdrawal, support?',
     submit: 'Post Verdict',
     success: 'Thanks — your verdict is now live. Scroll up to see it.',
