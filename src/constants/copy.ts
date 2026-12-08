@@ -195,6 +195,11 @@ export const COPY = {
     title: 'New spin offers, every Friday.',
     subtitle: 'What landed this week, what the terms actually say, and which offers quietly got worse.',
     placeholder: 'Email for spin offers worth claiming',
+    // The field's ACCESSIBLE NAME, separate from the placeholder above. A
+    // placeholder is NOT a label: it disappears on the first keystroke, so
+    // this is the only name the field has once somebody starts typing — and
+    // it should name the field, not do the selling the placeholder does.
+    emailLabel: 'Email address',
     button: 'Subscribe',
     checking: 'Checking…',
     // The spam line is NOT optional wording. This is a double opt-in list: an
