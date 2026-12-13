@@ -3,18 +3,6 @@ import Link from 'next/link'
 import { resolveImageUrl } from '@/lib/images'
 import type { SpecialOffer } from '@shared/types/specialOffer'
 
-/**
- * The bonus type whose cards carry a Claim button.
- *
- * WHY A TYPE AND NOT THE LINK. Claim used to appear on any offer that happened
- * to carry an affiliate URL, which made the card's primary action a property of
- * the data rather than an editorial decision: filing a bonus under "Free Spins"
- * or "Cashback" still produced a Claim button, because those offers have links
- * too. Claim now means one thing — this is a Special Offer — and whether the
- * offer has a link of its own no longer decides it.
- */
-export const CLAIMABLE_BONUS_CATEGORY = 'special-offers'
-
 /** The grid the tickets sit in — the mockup's `.tks`: 3 / 2 / 1 across. */
 export const OFFER_GRID = 'grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3'
 
@@ -35,11 +23,10 @@ function initials(name: string): string {
  * the offer (the title link is stretched over it) and its edge turns gold on
  * hover; a Claim button sits above that layer.
  *
- * Claim belongs to the Special Offers bonus type and to nothing else:
+ * Claim is on EVERY bonus type now. Where it goes depends on the offer:
  *   Special Offers + link   →  Claim → the casino (the ticket itself is the
  *                              way to the details)
  *   Special Offers, NO link →  Claim → the offer's own page
- *   any other bonus type    →  "Details →"
  *
  * `logo` lets a casino page pass its own logo: the offers it lists arrive
  * without their casino attached. `heading` is the title's level — `h3` in a
@@ -57,9 +44,12 @@ export default function SpecialOfferCard({
   const logo = logoOverride ?? resolveImageUrl(offer.casino?.image_path ?? offer.image_path)
   const kicker = offer.casino?.name ?? offer.bonus_category_name ?? ''
 
-  // Claim is a property of the bonus TYPE, not of whether a link happens
-  // to be filled in. See CLAIMABLE_BONUS_CATEGORY.
-  const claimable = offer.bonus_category_slug === CLAIMABLE_BONUS_CATEGORY
+  // EVERY bonus type carries a Claim. It used to be the Special Offers type
+  // alone, which meant a Free Spins or Cashback bonus with a perfectly good
+  // link rendered no way to take it. Where the button GOES is decided below:
+  // the offer's own link when it has one, else the offer's page, where the
+  // terms and the operator are.
+  const claimable = true
 
   return (
     <article className="tk relative grid grid-cols-[72px_minmax(0,1fr)] overflow-hidden rounded-[18px] border-[1.5px] border-line bg-paper">
