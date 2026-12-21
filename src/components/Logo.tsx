@@ -10,10 +10,23 @@ import Link from 'next/link'
  * `onDark` is kept for the footer's call; on this all-dark site the two
  * variants only differ in the tagline's grey.
  */
+/*
+ * The line under the wordmark, overridable from the admin.
+ *
+ * A DEFAULT rather than a required prop: Logo is rendered twice in the layout
+ * (header and footer) and the two must never drift, and a site whose admin has
+ * set nothing — or whose copy endpoint was unreachable — has to go on showing
+ * this exact string. `tagline={undefined}` therefore lands here, which is what
+ * the layout passes when the field is unset.
+ */
+const DEFAULT_TAGLINE = 'The gold standard in free spins'
+
 export default function Logo({
   className = '',
   onDark = false,
+  tagline = DEFAULT_TAGLINE,
 }: {
+  tagline?: string
   className?: string
   onDark?: boolean
 }) {
@@ -42,7 +55,7 @@ export default function Logo({
             onDark ? 'text-night-muted' : 'text-muted'
           }`}
         >
-          The gold standard in free spins
+          {tagline}
         </span>
         <span className="sr-only"> home</span>
       </span>
