@@ -50,7 +50,7 @@ export default function Logo({
         </span>
         {/* Hidden under 400px: the longest tagline in the network, and on a
             narrow phone the mark plus it leaves no room for the menu button. */}
-        <span
+        <span aria-hidden
           className={`mt-[5px] text-[11px] font-bold uppercase tracking-[0.08em] max-[25rem]:hidden ${
             onDark ? 'text-night-muted' : 'text-muted'
           }`}

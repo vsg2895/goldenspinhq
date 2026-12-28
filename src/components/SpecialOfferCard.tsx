@@ -70,7 +70,7 @@ export default function SpecialOfferCard({
           </Link>
         </Heading>
         {offer.bonuses && <p className="text-sm font-bold leading-[1.35] text-brand-dark [overflow-wrap:anywhere]">{offer.bonuses}</p>}
-        <span className="text-[13px] leading-none tracking-[1px] text-gold" role="img" aria-label={`${offer.rating} out of 5`}>
+        <span className="text-[13px] leading-none tracking-[1px] text-gold" role="img" aria-label={`Rated ${offer.rating} out of 5`}>
           {'★'.repeat(offer.rating)}
           <span className="text-line-soft" aria-hidden>{'★'.repeat(5 - offer.rating)}</span>
         </span>

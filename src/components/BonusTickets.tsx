@@ -24,7 +24,9 @@ export default function BonusTickets({ sections }: { sections: BonusSection[] })
               <h3 id={`bonus-${section.slug}-heading`} className="font-display text-2xl font-bold text-ink">
                 {section.name}
                 <small className="ml-2.5 font-sans text-[13px] font-semibold tracking-normal text-muted">
-                  {section.offers_count} {label}
+                  {section.offers.length < section.offers_count
+                    ? `Showing ${section.offers.length} of ${section.offers_count}`
+                    : `${section.offers_count} ${label}`}
                 </small>
               </h3>
               <Link href={`/bonuses/${section.slug}`} className="-my-3 inline-flex min-h-11 items-center py-3 text-sm font-bold text-brand transition-colors hover:text-brand-dark">
