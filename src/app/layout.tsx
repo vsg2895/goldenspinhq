@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Figtree, Geist_Mono, Sora } from 'next/font/google'
 import Link from 'next/link'
 import ScrollToTopOnNavigate from '@/components/ScrollToTopOnNavigate'
+import ClaimClickTracker from '@/components/ClaimClickTracker'
 import NewsletterForm from '@/components/NewsletterForm'
 import SocialIcons from '@/components/SocialIcons'
 import CookieConsent from '@/components/CookieConsent'
@@ -319,6 +320,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="min-h-full flex flex-col bg-cream text-ink">
         {/* Opens every page at its top — see the component. */}
         <ScrollToTopOnNavigate />
+        {/* Records a Claim press on a CARD, on every page. Renders nothing and
+            prevents nothing; the offer page's own button is handled by
+            OfferVisitTracker, and the two own disjoint sets of links. */}
+        <ClaimClickTracker />
         <SiteCopyProvider copy={siteCopy}>
         <ToastProvider>
         <script

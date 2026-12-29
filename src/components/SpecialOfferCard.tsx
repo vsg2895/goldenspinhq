@@ -77,7 +77,7 @@ export default function SpecialOfferCard({
         <div className="relative z-10 mt-1.5 flex items-center gap-3">
           {claimable ? (
             offer.affiliate_url ? (
-              <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="btn-g min-h-11 px-5 text-sm">Claim</a>
+              <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" data-offer-id={offer.id} className="btn-g min-h-11 px-5 text-sm">Claim</a>
             ) : (
               // No affiliate URL of its own: the offer's page is the only place
               // that can lead to the operator. An internal link, so no sponsored rel.
