@@ -32,14 +32,21 @@ function initials(name: string): string {
  * without their casino attached. `heading` is the title's level — `h3` in a
  * plain grid, `h4` under a bonus group's `h3`.
  */
+/**
+ * `cta` renames the card's call to action for ONE caller — the offer page's
+ * "More offers" list, which passes the admin's `more_card_cta`. Everywhere
+ * else the card keeps its own word, because that key belongs to that section.
+ */
 export default function SpecialOfferCard({
   offer,
   logo: logoOverride,
   heading: Heading = 'h3',
+  cta,
 }: {
   offer: SpecialOffer
   logo?: string | null
   heading?: 'h3' | 'h4'
+  cta?: string
 }) {
   const logo = logoOverride ?? resolveImageUrl(offer.casino?.image_path ?? offer.image_path)
   const kicker = offer.casino?.name ?? offer.bonus_category_name ?? ''
@@ -77,11 +84,11 @@ export default function SpecialOfferCard({
         <div className="relative z-10 mt-1.5 flex items-center gap-3">
           {claimable ? (
             offer.affiliate_url ? (
-              <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" data-offer-id={offer.id} className="btn-g min-h-11 px-5 text-sm">Claim</a>
+              <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" data-offer-id={offer.id} className="btn-g min-h-11 px-5 text-sm">{cta ?? 'Claim'}</a>
             ) : (
               // No affiliate URL of its own: the offer's page is the only place
               // that can lead to the operator. An internal link, so no sponsored rel.
-              <Link href={`/special-offers/${offer.slug}`} className="btn-g min-h-11 px-5 text-sm">Claim</Link>
+              <Link href={`/special-offers/${offer.slug}`} className="btn-g min-h-11 px-5 text-sm">{cta ?? 'Claim'}</Link>
             )
           ) : (
             <span aria-hidden className="text-[13px] font-bold text-brand">Details →</span>
